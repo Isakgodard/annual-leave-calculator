@@ -1,0 +1,354 @@
+/* =========================================================
+   Annual Leave Calculator · Notion 风格样式
+   设计原则：极简、大量留白、无边框卡片、柔和灰底、系统字体、克制配色
+   ========================================================= */
+
+/* ---------- 设计变量（集中管理，方便维护） ---------- */
+:root {
+  color-scheme: light;
+
+  /* 色彩 —— 以黑白灰为主，蓝色仅作强调 */
+  --color-bg: #ffffff;          /* 页面背景 */
+  --color-card: #ffffff;        /* 卡片背景 */
+  --color-card-alt: #f7f7f5;    /* 柔和灰底（Notion 经典浅灰） */
+  --color-border: #ebeae8;      /* 细分隔线 */
+  --color-text: #37352f;        /* 主文本（Notion 近黑） */
+  --color-text-soft: #787774;   /* 次要文本灰 */
+  --color-text-faint: #9b9a97;  /* 更浅的提示文本 */
+  --color-accent: #2383e2;      /* 强调蓝 */
+  --color-accent-soft: #e7f1fb; /* 蓝色浅背景 */
+  --color-danger: #e03e3e;      /* 错误红 */
+  --color-warn-bg: #fbf3db;     /* 临近失效提醒底色 */
+  --color-warn-text: #b8860b;   /* 提醒文字 */
+
+  /* 圆角与间距 */
+  --radius: 8px;
+  --radius-lg: 12px;
+  --gap: 16px;
+
+  /* 字体 —— 系统字体栈，贴近 Notion */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
+          "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+}
+
+/* ---------- 全局重置 ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.6;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 主容器（居中、限宽） ---------- */
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 56px 24px 80px;
+}
+
+/* ---------- 1. 标题区 ---------- */
+.page-header {
+  margin-bottom: 32px;
+}
+
+.page-title {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.page-subtitle {
+  margin-top: 8px;
+  color: var(--color-text-soft);
+  font-size: 15px;
+}
+
+/* ---------- 卡片通用 ---------- */
+.card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: var(--gap);
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 16px;
+}
+
+/* ---------- 表单字段 ---------- */
+.field {
+  margin-bottom: 18px;
+}
+
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.field-control {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--color-text);
+  background: var(--color-card-alt);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.field-control:focus {
+  outline: none;
+  background: var(--color-card);
+  border-color: var(--color-accent);
+}
+
+/* 下拉箭头留出空间 */
+select.field-control {
+  appearance: none;
+  cursor: pointer;
+}
+
+.field-hint {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--color-text-faint);
+}
+
+.field-error {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--color-danger);
+  min-height: 0;
+}
+
+/* ---------- 主按钮 ---------- */
+.btn-primary {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  color: #ffffff;
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.05s ease;
+}
+
+.btn-primary:hover {
+  background: #1a6fc4;
+}
+
+.btn-primary:active {
+  transform: scale(0.99);
+}
+
+/* ---------- 结果区 ---------- */
+.result-section {
+  margin-top: 32px;
+}
+
+/* 概览等统计块的网格布局 */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 24px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--color-text-soft);
+}
+
+.stat-value {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* 高亮的关键数值（剩余可用） */
+.stat-highlight {
+  color: var(--color-accent);
+}
+
+/* ---------- 实习生 / 通知卡片 ---------- */
+.notice-card {
+  background: var(--color-card-alt);
+  border-color: var(--color-border);
+}
+
+.notice-text {
+  font-size: 15px;
+  color: var(--color-text-soft);
+}
+
+/* 临近失效的高亮样式（由 JS 动态添加到 daysToExpiry 数值上） */
+.expiry-warning {
+  color: var(--color-warn-text);
+  background: var(--color-warn-bg);
+  padding: 2px 8px;
+  border-radius: 6px;
+  display: inline-block;
+  font-size: 18px;
+}
+
+/* ---------- 4. 规则说明（折叠） ---------- */
+.rules {
+  margin-top: 24px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 20px;
+}
+
+.rules-summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-soft);
+  list-style: none;
+}
+
+.rules-summary::-webkit-details-marker {
+  display: none;
+}
+
+.rules-summary::before {
+  content: "▸ ";
+  color: var(--color-text-faint);
+}
+
+.rules[open] .rules-summary::before {
+  content: "▾ ";
+}
+
+.rules-body {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--color-text-soft);
+}
+
+.rules-body p {
+  margin-bottom: 10px;
+}
+
+.rules-body ul {
+  margin: 8px 0 12px 20px;
+}
+
+.rules-body li {
+  margin-bottom: 4px;
+}
+
+/* ---------- 四季度发放明细表 ---------- */
+.quarter-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.quarter-table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--color-text-soft);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.quarter-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.quarter-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* 当前所处季度的行高亮 */
+.quarter-table tr.current-quarter td {
+  background: var(--color-accent-soft);
+}
+
+/* 状态徽标 */
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status-granted {   /* 已发放 */
+  background: #ddedea;
+  color: #1d7a5f;
+}
+
+.status-pending {   /* 待发放 */
+  background: var(--color-card-alt);
+  color: var(--color-text-soft);
+}
+
+.status-blocked {   /* 入职前 / 未满周年，不发放 */
+  background: #f4e4e4;
+  color: #a34141;
+}
+
+/* ---------- 工具类 ---------- */
+.hidden {
+  display: none !important;
+}
+
+/* ---------- 响应式：窄屏单列 ---------- */
+@media (max-width: 560px) {
+  .container {
+    padding: 32px 16px 56px;
+  }
+
+  .page-title {
+    font-size: 30px;
+  }
+
+  .stat-grid {
+    grid-template-columns: 1fr;  /* 窄屏改为单列 */
+  }
+
+  .stat-value {
+    font-size: 20px;
+  }
+
+  /* 窄屏下表格字号缩小、内边距收紧 */
+  .quarter-table {
+    font-size: 13px;
+  }
+
+  .quarter-table th,
+  .quarter-table td {
+    padding: 8px 6px;
+  }
+}

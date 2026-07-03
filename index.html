@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annual Leave Calculator · 年假计算器</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 居中主容器 -->
+  <main class="container">
+
+    <!-- ============ 1. 顶部标题区 ============ -->
+    <header class="page-header">
+      <h1 class="page-title">Annual Leave Calculator</h1>
+      <p class="page-subtitle">年假计算器 · 输入入职信息，自动计算你的年假额度、发放与剩余情况</p>
+    </header>
+
+    <!-- ============ 2. 输入卡片区 ============ -->
+    <section class="card" id="inputCard">
+      <h2 class="card-title">输入信息</h2>
+
+      <!-- 员工类型 -->
+      <div class="field">
+        <label class="field-label" for="employeeType">员工类型</label>
+        <select id="employeeType" class="field-control">
+          <option value="regular">正式员工（Regular Employee）</option>
+          <option value="intern">实习生（Intern）</option>
+        </select>
+      </div>
+
+      <!-- 以下字段仅对正式员工显示 -->
+      <div id="regularFields">
+        <!-- 首次参加工作日期（决定档位与发放起点） -->
+        <div class="field">
+          <label class="field-label" for="hireDate">首次参加工作日期</label>
+          <input type="date" id="hireDate" class="field-control" />
+          <p class="field-hint">用于计算累计工龄，决定年假档位与发放起点</p>
+          <p class="field-error" id="hireDateError"></p>
+        </div>
+
+        <!-- 本公司入职日期（决定入职当年的折算） -->
+        <div class="field">
+          <label class="field-label" for="joinDate">本公司入职日期</label>
+          <input type="date" id="joinDate" class="field-control" />
+          <p class="field-hint">用于入职当年的年假按剩余天数折算</p>
+          <p class="field-error" id="joinDateError"></p>
+        </div>
+
+        <!-- 查询日期 -->
+        <div class="field">
+          <label class="field-label" for="queryDate">查询日期</label>
+          <input type="date" id="queryDate" class="field-control" />
+          <p class="field-hint">默认今天，可修改为任意日期做模拟查询</p>
+          <p class="field-error" id="queryDateError"></p>
+        </div>
+
+        <!-- 已使用年假（小时） -->
+        <div class="field">
+          <label class="field-label" for="usedHours">已使用年假（小时）</label>
+          <input type="number" id="usedHours" class="field-control" min="0" step="0.5" value="0" />
+          <p class="field-hint">1 天 = 8 小时</p>
+          <p class="field-error" id="usedHoursError"></p>
+        </div>
+      </div>
+
+      <!-- 计算按钮 -->
+      <button id="calcBtn" class="btn-primary">计算</button>
+    </section>
+
+    <!-- ============ 3. 结果卡片区 ============ -->
+    <!-- 默认隐藏，计算后显示 -->
+    <section id="resultSection" class="result-section hidden">
+
+      <!-- 3a. 实习生提示（仅实习生时显示） -->
+      <div class="card notice-card hidden" id="internNotice">
+        <p class="notice-text">实习生不享有年假，实习时间不计入司龄。</p>
+      </div>
+
+      <!-- 3b. 概览块 -->
+      <div class="card" id="overviewCard">
+        <h2 class="card-title">概览</h2>
+        <div class="stat-grid">
+          <div class="stat">
+            <span class="stat-label">累计工龄</span>
+            <span class="stat-value" id="tenureText">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">全年标准年假</span>
+            <span class="stat-value" id="annualText">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">本年度应享（折算后）</span>
+            <span class="stat-value" id="proratedText">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3c. 季度发放块 -->
+      <div class="card" id="quarterCard">
+        <h2 class="card-title">季度发放</h2>
+        <div class="stat-grid">
+          <div class="stat">
+            <span class="stat-label">当前季度</span>
+            <span class="stat-value" id="currentQuarterText">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">截至查询日已发放</span>
+            <span class="stat-value" id="grantedText">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">下次发放时间</span>
+            <span class="stat-value" id="nextGrantDateText">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">下次发放小时数</span>
+            <span class="stat-value" id="nextGrantHoursText">—</span>
+          </div>
+        </div>
+
+        <!-- 四季度发放明细表 -->
+        <table class="quarter-table" id="quarterTable">
+          <thead>
+            <tr>
+              <th>季度</th>
+              <th>发放日期</th>
+              <th>发放小时</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="quarterTableBody">
+            <!-- 由 JS 动态填充四行 -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 3d. 使用情况块 -->
+      <div class="card" id="usageCard">
+        <h2 class="card-title">使用情况</h2>
+        <div class="stat-grid">
+          <div class="stat">
+            <span class="stat-label">已使用</span>
+            <span class="stat-value" id="usedText">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">剩余可用</span>
+            <span class="stat-value stat-highlight" id="remainingText">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3e. 有效期块 -->
+      <div class="card" id="expiryCard">
+        <h2 class="card-title">有效期</h2>
+        <div class="stat-grid">
+          <div class="stat">
+            <span class="stat-label">本年度年假失效时间</span>
+            <span class="stat-value" id="expiryDateText">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">距失效剩余</span>
+            <span class="stat-value" id="daysToExpiryText">—</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============ 4. 规则说明区（可折叠） ============ -->
+    <details class="rules">
+      <summary class="rules-summary">计算规则说明</summary>
+      <div class="rules-body">
+        <p><strong>员工类型</strong>：实习生不享有年假，实习时间不计入工龄；正式员工按首次参加工作日期计算累计工龄。</p>
+        <p><strong>年假标准</strong>（1 天 = 8 小时）：</p>
+        <ul>
+          <li>累计工龄未满 1 年：0 天</li>
+          <li>满 1 年未满 10 年：5 天（40 小时）</li>
+          <li>满 10 年未满 20 年：10 天（80 小时）</li>
+          <li>满 20 年以上：15 天（120 小时）</li>
+        </ul>
+        <p><strong>发放方式</strong>：按季度发放，每季度发放全年额度的 25%。发放日为 Q1 = 1/1、Q2 = 4/1、Q3 = 7/1、Q4 = 10/1。</p>
+        <p><strong>入职当年折算</strong>：入职当年按公式折算——当年应休 =（入职日到当年 12/31 的剩余日历天数 ÷ 365）× 全年标准额度；折算后的额度仍按季度发放。次年起享受全年标准额度。</p>
+        <p><strong>满周年规则</strong>：累计工龄满 1 周年后，从<strong>下一个季度发放日</strong>开始领取。满周年前已过去的季度不补发。</p>
+        <p><strong>司龄档位</strong>：按查询日当天的累计工龄（自首次参加工作日起算）判定档位。</p>
+        <p><strong>有效期</strong>：每年度年假有效期截止到次年 6 月 30 日，超期未使用自动失效。</p>
+      </div>
+    </details>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
